@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Tools for Educators — The Human Question</title>
+<style>
+  :root {
+    --thq-blue: #1E40AF;
+    --thq-blue-dark: #1E3A8A;
+    --thq-blue-soft: rgba(30, 64, 175, 0.08);
+    --thq-bg: #FAFAF7;
+    --thq-card: #FFFFFF;
+    --thq-text: #1A1A1A;
+    --thq-muted: #6B6B6B;
+    --thq-border: #E5E5E0;
+    --thq-amber: #B45309;
+    --thq-green: #047857;
+    --thq-purple: #6D28D9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--thq-bg);
+    color: var(--thq-text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+  header.hero { text-align: center; margin-bottom: 28px; }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--thq-blue);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  header.hero h1 {
+    font-size: clamp(28px, 4vw, 36px);
+    font-weight: 700;
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+  }
+  header.hero p {
+    color: var(--thq-muted);
+    margin: 0 auto;
+    max-width: 580px;
+    font-size: 16px;
+  }
+  .filters {
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-label {
+    font-size: 12px;
+    color: var(--thq-muted);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-right: 6px;
+  }
+  .chip {
+    background: white;
+    border: 1px solid var(--thq-border);
+    color: var(--thq-text);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+  .chip:hover { background: #F3F4F6; }
+  .chip.active {
+    background: var(--thq-blue);
+    color: white;
+    border-color: var(--thq-blue);
+  }
+  .search-row { position: relative; }
+  .search-row input {
+    width: 100%;
+    padding: 12px 16px 12px 42px;
+    border: 1px solid var(--thq-border);
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: inherit;
+    background: white;
+    color: var(--thq-text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .search-row input:focus {
+    outline: none;
+    border-color: var(--thq-blue);
+    box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12);
+  }
+  .search-row::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B6B6B' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .results-count {
+    font-size: 13px;
+    color: var(--thq-muted);
+    margin-bottom: 14px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .tool-card {
+    background: var(--thq-card);
+    border: 1px solid var(--thq-border);
+    border-radius: 12px;
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    font-family: inherit;
+    color: inherit;
+  }
+  .tool-card:hover {
+    border-color: var(--thq-blue);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(30, 64, 175, 0.08);
+  }
+  .tool-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background: var(--thq-blue-soft);
+    color: var(--thq-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 12px;
+    letter-spacing: -0.02em;
+  }
+  .tool-name {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+  .tool-price {
+    font-size: 12px;
+    color: var(--thq-muted);
+    margin-bottom: 10px;
+  }
+  .tool-blurb {
+    font-size: 13.5px;
+    color: var(--thq-text);
+    margin: 0 0 12px;
+    line-height: 1.45;
+    flex-grow: 1;
+  }
+  .badges { display: flex; gap: 5px; flex-wrap: wrap; }
+  .badge {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .badge.r { background: rgba(4, 120, 87, 0.1); color: var(--thq-green); }
+  .badge.t { background: rgba(180, 83, 9, 0.1); color: var(--thq-amber); }
+  .badge.s { background: rgba(109, 40, 217, 0.1); color: var(--thq-purple); }
+  .empty {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--thq-muted);
+  }
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px;
+    overflow-y: auto;
+    z-index: 100;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: white;
+    max-width: 560px;
+    width: 100%;
+    border-radius: 16px;
+    padding: 32px;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  }
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: none;
+    background: #F3F4F6;
+    color: var(--thq-text);
+    font-size: 18px;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-close:hover { background: #E5E5E0; }
+  .modal h2 {
+    font-size: 24px;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+  .modal-meta {
+    font-size: 13px;
+    color: var(--thq-muted);
+    margin-bottom: 20px;
+  }
+  .modal-section { margin-bottom: 18px; }
+  .modal-section h3 {
+    font-size: 11px;
+    color: var(--thq-blue);
+    margin: 0 0 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+  }
+  .modal-section p {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+  .modal-warning {
+    background: #FEF3C7;
+    border-left: 3px solid var(--thq-amber);
+    padding: 12px 14px;
+    border-radius: 6px;
+    margin-top: 18px;
+    font-size: 13.5px;
+    color: #78350F;
+  }
+  .modal-link {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 10px 18px;
+    background: var(--thq-blue);
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: background 0.15s;
+  }
+  .modal-link:hover { background: var(--thq-blue-dark); }
+  .modal-badges { margin-bottom: 18px; }
+  footer {
+    text-align: center;
+    margin-top: 48px;
+    font-size: 12px;
+    color: var(--thq-muted);
+    line-height: 1.6;
+  }
+  footer a { color: var(--thq-blue); text-decoration: none; font-weight: 600; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="hero">
+    <div class="eyebrow">The Human Question</div>
+    <h1>AI Tools for Educators</h1>
+    <p>A curated, opinionated map of the AI tools worth using right now. Click any tool for what it does, who it's for, and what to watch out for.</p>
+  </header>
+
+  <div class="filters">
+    <div class="filter-row">
+      <span class="filter-label">Use case</span>
+      <button class="chip active" data-usecase="all">All</button>
+      <button class="chip" data-usecase="r">Research</button>
+      <button class="chip" data-usecase="t">Teaching</button>
+      <button class="chip" data-usecase="s">Service / Admin</button>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Category</span>
+      <button class="chip active" data-category="all">All</button>
+      <button class="chip" data-category="writing">Writing &amp; Research</button>
+      <button class="chip" data-category="presentation">Presentation</button>
+      <button class="chip" data-category="video">Video &amp; Voice</button>
+      <button class="chip" data-category="interactive">Interactive Learning</button>
+      <button class="chip" data-category="workflow">Workflow</button>
+    </div>
+    <div class="search-row">
+      <input id="search" type="text" placeholder="Search tools by name or use…">
+    </div>
+  </div>
+
+  <div class="results-count" id="count"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none;">No tools match those filters. Try widening the use case or category.</div>
+
+  <footer>
+    Curated by Dr. Rob Gonzales · Updated April 2026<br>
+    Sources: Faculty Focus, Inside Higher Ed, EdTech Magazine, Microsoft Education Blog, vendor sites.<br>
+    <a href="https://www.thehumanquestion.org">thehumanquestion.org</a>
+  </footer>
+
+</div>
+
+<div class="modal-backdrop" id="modal">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+  const tools = [
+    {
+      id: "claude", name: "Claude", icon: "C", url: "https://claude.ai",
+      price: "Free / $20 mo Pro / $100 mo Max",
+      category: "writing", usecase: ["r","t","s"],
+      blurb: "Excellent for long-form writing, structured reasoning, document analysis, and building interactive HTML apps.",
+      what: "Advanced AI assistant from Anthropic that excels at long-form writing, document generation, code, analysis, and structured reasoning. Builds custom apps, fills spreadsheets, writes emails, and processes uploaded files.",
+      best: "Complex document creation, multi-step workflows, building interactive HTML tools, analyzing spreadsheet data, structured writing with consistent formatting.",
+      eduUse: "Build reusable AI assets that activate a workflow automatically. Generate professor-specific class materials, sign-in sheets, opening remarks, and student insight reports.",
+      watch: "No real-time web access by default (search can be enabled). Best results come from giving Claude detailed context and structured instructions upfront."
+    },
+    {
+      id: "chatgpt", name: "ChatGPT", icon: "G", url: "https://chatgpt.com",
+      price: "Free / $20 mo Plus",
+      category: "writing", usecase: ["r","t","s"],
+      blurb: "Most widely-used conversational AI. Strong voice mode, image generation, and Custom GPTs for repeatable workflows.",
+      what: "OpenAI's flagship assistant. Generates essays, summaries, emails, code, and plans. Supports voice interaction, image generation (DALL-E), and Custom GPTs for repeatable workflows.",
+      best: "Quick brainstorming, voice-mode ideation, creating Custom GPTs for specific recurring tasks, broad general-purpose writing.",
+      eduUse: "Free access available for verified K-12 teachers through June 2027. Build a Custom GPT that acts as a course-specific tutor or question reviewer using your course materials.",
+      watch: "May describe outputs without actually generating downloadable files — always verify deliverables exist. Less consistent than Claude for long structured documents."
+    },
+    {
+      id: "gemini", name: "Google Gemini", icon: "G", url: "https://gemini.google.com",
+      price: "Free / $19.99 mo AI Pro",
+      category: "writing", usecase: ["r","t","s"],
+      blurb: "Deep integration with Gmail, Docs, Slides, and Drive. Deep Research can synthesize 1,500+ pages.",
+      what: "Google's AI integrated across the Workspace suite. Deep Research feature synthesizes large document sets. Connects to your existing Google Workspace files automatically.",
+      best: "Institutions already on Google Workspace. Deep Research for large public-data research. Integration with Google Classroom.",
+      eduUse: "Excellent for research-heavy coursework. Graduate finance students use it to process large public-data sets for risk analysis.",
+      watch: "Occasionally hallucinates facts from outside your uploaded documents. Integration strength is its power but also its dependency — works best inside the Google ecosystem."
+    },
+    {
+      id: "perplexity", name: "Perplexity AI", icon: "P", url: "https://www.perplexity.ai",
+      price: "Free / $20 mo Pro / $4.99 student",
+      category: "writing", usecase: ["r"],
+      blurb: "Live-web research with citations on every claim. Academic mode restricts to peer-reviewed sources.",
+      what: "AI-powered research engine that searches the live web and cites every source with numbered references. Academic mode restricts to peer-reviewed journals and scholarly databases.",
+      best: "Research paper preparation, current events, fact-checking, teaching source evaluation skills. Excellent for finding up-to-date information chatbots may not have.",
+      eduUse: "50% education discount with verified .edu email. Use Academic mode for accounting and auditing research. Teach students to use Perplexity as a starting point, then trace citations to original sources.",
+      watch: "Strong at finding information, weaker at original analysis or structured document generation. Not a replacement for ChatGPT or Claude for writing tasks."
+    },
+    {
+      id: "notebooklm", name: "Google NotebookLM", icon: "N", url: "https://notebooklm.google.com",
+      price: "Free / $9.99 mo (50% student discount)",
+      category: "writing", usecase: ["r","t"],
+      blurb: "Upload your own documents and ask questions, generate study guides, or produce a podcast-style audio overview.",
+      what: "Upload your documents (PDFs, notes, slides) and ask questions, generate summaries, create study guides, or produce a podcast-style audio discussion of your materials.",
+      best: "Turning your course readings and lecture notes into interactive study resources. Creating audio overviews students can listen to. Research synthesis from your own uploaded sources.",
+      eduUse: "Upload your MCQ explanations and blueprints — NotebookLM generates study guides, practice questions, and audio overviews students can review on their commute.",
+      watch: "Only knows what you upload — cannot access outside information. Free tier allows 100 notebooks, 50 sources each. Audio Overview limited to 3 per day on free plan."
+    },
+    {
+      id: "consensus", name: "Consensus", icon: "Cs", url: "https://consensus.app",
+      price: "Free / $8.99 mo Premium",
+      category: "writing", usecase: ["r"],
+      blurb: "Academic search engine that extracts and summarizes findings from millions of peer-reviewed papers.",
+      what: "AI-powered research engine that searches over 200 million academic papers and surfaces the consensus (and disagreement) across studies. Returns evidence-backed answers with citations.",
+      best: "Lit reviews, fast literature scanning, settling whether the literature actually supports a claim. Good for accounting, education, and audit research.",
+      eduUse: "Show students how to test whether a popular claim is actually supported in peer-reviewed literature. Flag overstated findings before they make it into a paper.",
+      watch: "Surfaces breadth, not depth — you still need to read primary sources for any claim you cite. Premium tier needed for full unlimited use."
+    },
+    {
+      id: "elicit", name: "Elicit", icon: "E", url: "https://elicit.com",
+      price: "Free / $10 mo Plus",
+      category: "writing", usecase: ["r"],
+      blurb: "AI research assistant designed for systematic literature review. Pulls structured data from papers automatically.",
+      what: "Pulls a focused literature set on your research question, then extracts structured columns (sample size, methodology, key findings) so you can compare studies side-by-side without reading every paper end-to-end.",
+      best: "Systematic reviews, dissertation literature scans, building a comparison table fast.",
+      eduUse: "Great for graduate seminars where students need to read across 20+ papers. Cuts the time-to-comparison from days to minutes.",
+      watch: "Extraction is impressive but not perfect — sample sizes and methods occasionally get misread. Spot-check before citing."
+    },
+    {
+      id: "gamma", name: "Gamma", icon: "Ga", url: "https://gamma.app",
+      price: "Free / $8 mo Plus",
+      category: "presentation", usecase: ["t","s"],
+      blurb: "Type a topic, get a polished slide deck in minutes. Layouts, visuals, and design handled automatically.",
+      what: "Type a topic or paste your notes, and Gamma creates a complete, polished presentation with layouts, visuals, and design handled automatically. Export as PDF or PPT.",
+      best: "Creating professional slide decks from outlines or rough notes. Quick turnaround on training decks, course materials, library orientations, and one-pagers.",
+      eduUse: "Build a session deck in under 10 minutes from a topic outline. Use it to generate the first draft, then refine. Supports multiple AI image models.",
+      watch: "Visual design is excellent but content depth is limited — Gamma builds the structure, you provide the substance. Less control than PowerPoint for precise formatting."
+    },
+    {
+      id: "canva", name: "Canva AI", icon: "Cv", url: "https://www.canva.com",
+      price: "Free / $15 mo Pro (free for educators)",
+      category: "presentation", usecase: ["t","s"],
+      blurb: "Design platform with AI for images, presentations, social posts, certificates, and branded materials.",
+      what: "Design platform with built-in AI for generating images, resizing content, removing backgrounds, creating presentations, social posts, flyers, and branded materials.",
+      best: "Marketing materials, event flyers, certificates, badges, QR handouts, branded educational content. Verified teachers get free access to all premium features.",
+      eduUse: "Create branded event materials, badges, and student-facing handouts without a graphic designer. Use AI image generation for custom visuals that match your course themes.",
+      watch: "AI-generated images can be inconsistent. Better for design assets than long documents. Not ideal for text-heavy academic writing."
+    },
+    {
+      id: "pitch", name: "Pitch", icon: "Pi", url: "https://pitch.com",
+      price: "Free / $10 mo Pro",
+      category: "presentation", usecase: ["r","t","s"],
+      blurb: "Collaborative slide-building. Multiple authors, version history, comments — strong for research labs and departments.",
+      what: "Modern collaborative presentation platform. Multiple authors edit the same deck simultaneously with version history and threaded comments.",
+      best: "Research labs and academic departments where co-authored decks live and breathe across many edits.",
+      eduUse: "Department curriculum committees, multi-author research presentations, faculty senate decks where you need real version history rather than emailing v17_FINAL.pptx around.",
+      watch: "Less mature AI generation than Gamma. Pick this for collaboration, not for one-shot deck generation."
+    },
+    {
+      id: "heygen", name: "HeyGen", icon: "H", url: "https://www.heygen.com",
+      price: "Free tier / $29 mo Creator",
+      category: "video", usecase: ["t","s"],
+      blurb: "Avatar-led videos from a script. Translates your voice into 175+ languages without re-recording.",
+      what: "AI video platform that creates avatar-led videos from text. Upload a script, choose or create an AI avatar, and generate a professional video. Translates existing videos into 175+ languages with voice cloning.",
+      best: "Explainer videos, course intros, multilingual content, personalized communications. Best for high-volume avatar production.",
+      eduUse: "Record an explanation once, then translate it into Spanish, French, and Mandarin with your voice preserved — without re-recording. Scalable multilingual course content.",
+      watch: "Avatar quality can appear slightly artificial in longer emotional scenes. Pricing less transparent than it appears — advanced avatars cost extra beyond the base plan."
+    },
+    {
+      id: "synthesia", name: "Synthesia", icon: "Sy", url: "https://www.synthesia.io",
+      price: "$18 mo Starter",
+      category: "video", usecase: ["t","s"],
+      blurb: "Enterprise-grade avatar video. 240+ avatars, branching scenarios, SOC 2 / GDPR / ISO 42001 compliant.",
+      what: "Enterprise-grade AI video platform with realistic avatars, interactive branching scenarios for training, and multilingual support across 140+ languages.",
+      best: "Corporate training modules, structured L&D content, compliance videos, enterprise-scale multilingual content. The most trusted option for institutional use.",
+      eduUse: "Build interactive training scenarios where students choose paths based on decisions — ideal for audit simulation, ethics scenarios, or fraud case studies.",
+      watch: "No true free plan. Higher cost than HeyGen. Better for structured institutional training than casual or creative content."
+    },
+    {
+      id: "magicschool", name: "MagicSchool AI", icon: "M", url: "https://www.magicschool.ai",
+      price: "Free (80+ tools)",
+      category: "interactive", usecase: ["t"],
+      blurb: "K-12 leader. 80+ educator tools and 50+ student-safe AI features. 6M+ educators across 13,000 schools.",
+      what: "Most widely adopted AI platform in K-12 education. 80+ educator tools and 50+ student-safe AI features including lesson plans, rubrics, quiz builders, and IEP drafters.",
+      best: "High-volume educators who need quick, consistent output across lesson planning, differentiation, and assessment. Strong privacy compliance (FERPA, COPPA, SOC 2).",
+      eduUse: "Quickly generate reading scaffolds, differentiated assignments, and quiz questions aligned to course objectives. Student-safe mode prevents exposure to open-web models.",
+      watch: "More suited to K-12 than higher education. The 80+ tools are excellent for volume but lack the depth for advanced professional content creation."
+    },
+    {
+      id: "khanmigo", name: "Khanmigo", icon: "K", url: "https://www.khanacademy.org",
+      price: "Free for teachers worldwide",
+      category: "interactive", usecase: ["t"],
+      blurb: "AI tutor inside Khan Academy. Asks Socratic questions instead of giving answers. Free for teachers via Microsoft.",
+      what: "AI tutor built into Khan Academy that asks Socratic questions, guides students through problems without giving answers, and provides teachers 20+ planning and creation tools.",
+      best: "Introductory and intermediate level courses where students need guided tutoring. Strong for foundational accounting, economics, and math.",
+      eduUse: "Assign Khanmigo-guided practice for introductory accounting or economics concepts before class. Students arrive having already attempted the work.",
+      watch: "Limited to Khan Academy's content library — does not work with your own uploaded course materials. Less powerful for advanced or professional content."
+    },
+    {
+      id: "curipod", name: "Curipod", icon: "Cu", url: "https://curipod.com",
+      price: "Free / $7.50 mo Premium",
+      category: "interactive", usecase: ["t"],
+      blurb: "Interactive lessons with polls, word clouds, and AI-generated activities — built for live classroom use.",
+      what: "Lesson-planning assistant that generates interactive slides, polls, and activities in minutes. Designed for live, in-room engagement, not just static content.",
+      best: "In-class engagement, live formative assessment, breaking up a lecture with AI-generated micro-activities.",
+      eduUse: "Drop a topic in, get a 20-minute interactive sequence with polls and discussion prompts. Use it as the second half of a lecture instead of a quiz.",
+      watch: "Designed for K-12 by default; higher-ed faculty need to tune the depth. The free tier is generous but caps premium activity types."
+    },
+    {
+      id: "claude-projects", name: "Claude Projects", icon: "Cp", url: "https://claude.ai",
+      price: "Free / $20 mo Pro",
+      category: "workflow", usecase: ["r","t","s"],
+      blurb: "Claude's project workspaces. Persistent context, uploaded files, and custom instructions across every chat.",
+      what: "Stores context, uploaded documents, and custom instructions that persist across every conversation. Build a project once and every chat inside it inherits the workflow automatically.",
+      best: "Reusable AI workflows for recurring tasks: question review, document generation, data parsing. Store standards and prompt templates permanently.",
+      eduUse: "Create a Course Project with your syllabus, rubrics, and prior feedback uploaded as context. Every new conversation activates the right workflow without re-pasting prompts.",
+      watch: "Context is project-specific and does not transfer across projects. Works best when context documents are well-structured."
+    },
+    {
+      id: "custom-gpts", name: "ChatGPT Custom GPTs", icon: "Cg", url: "https://chatgpt.com",
+      price: "$20 mo Plus required",
+      category: "workflow", usecase: ["r","t","s"],
+      blurb: "Build a named, reusable AI worker with its own instructions, knowledge files, and tool access.",
+      what: "Create custom versions of ChatGPT with specific instructions, knowledge files, and optional tool access. Shareable across a team or institution.",
+      best: "Recurring workflows that benefit from a single point of entry — a 'Course TA GPT', a 'Style Guide GPT', a 'Grant Application GPT'.",
+      eduUse: "Build a course TA GPT students can use 24/7, primed only on your course materials. Set the rules so it does Socratic questioning rather than giving direct answers.",
+      watch: "Requires a Plus subscription. Knowledge files are good but not infinite — keep the upload tight and high-quality."
+    },
+    {
+      id: "notion-ai", name: "Notion AI", icon: "No", url: "https://www.notion.so",
+      price: "$10 mo / $8 mo annual",
+      category: "workflow", usecase: ["s"],
+      blurb: "AI inside Notion. Strong for teams already using Notion to organize prompts, workflows, and shared knowledge.",
+      what: "AI writing and organization built into Notion's workspace. Generates, summarizes, translates, and organizes content inside your existing notes and databases.",
+      best: "Teams already using Notion for project management. Good for organizing AI assets, maintaining prompt libraries, and collaborative workflow documentation.",
+      eduUse: "Store reusable AI prompts, workflow documents, and review checklists in a Notion database. AI helps draft, summarize, and update inside the same workspace.",
+      watch: "AI quality is good but not best-in-class. Best value when Notion is already part of your team's workflow."
+    },
+    {
+      id: "otter", name: "Otter.ai", icon: "O", url: "https://otter.ai",
+      price: "Free / $16.99 mo Pro",
+      category: "workflow", usecase: ["s"],
+      blurb: "Live meeting transcription with AI summary. Joins Zoom and Teams calls, generates action items.",
+      what: "Real-time meeting transcription and summarization. Joins Zoom, Teams, and Meet calls automatically and produces a searchable transcript with AI-generated action items.",
+      best: "Faculty meetings, advisor conversations, research interviews, and any recurring meeting where notes are usually skipped.",
+      eduUse: "Record office hours and dissertation advising sessions (with consent), then search for what was actually said when a student claims you told them otherwise.",
+      watch: "Speaker attribution can drift. Always confirm consent before recording — varies by state and by institution."
+    },
+    {
+      id: "gradescope", name: "Gradescope", icon: "Gr", url: "https://www.gradescope.com",
+      price: "Institution-licensed",
+      category: "workflow", usecase: ["t","s"],
+      blurb: "AI-assisted grading for multiple-choice, short-answer, and rubric-based essays. Used at most R1 universities.",
+      what: "Grading platform that uses AI to grade multiple-choice and short-answer items, and accelerates rubric-based essay grading by clustering similar answers for batch feedback.",
+      best: "High-enrollment courses, problem-set grading, and any course where you re-use the same rubric across hundreds of submissions.",
+      eduUse: "Pair Gradescope with your existing rubric. Mark one example, batch-apply to similar answers. Spend the saved time on the open-ended portions where AI is weak.",
+      watch: "Institutional license usually required (talk to your IT/academic-tech office). Not a substitute for reading senior thesis-level work end-to-end."
+    }
+  ];
+
+  const grid = document.getElementById("grid");
+  const empty = document.getElementById("empty");
+  const countEl = document.getElementById("count");
+  const search = document.getElementById("search");
+  const modal = document.getElementById("modal");
+  const modalContent = document.getElementById("modalContent");
+
+  let activeUseCase = "all";
+  let activeCategory = "all";
+
+  function badgeFor(uc) {
+    if (uc === "r") return '<span class="badge r">Research</span>';
+    if (uc === "t") return '<span class="badge t">Teaching</span>';
+    if (uc === "s") return '<span class="badge s">Service</span>';
+    return "";
+  }
+
+  function render() {
+    const q = search.value.trim().toLowerCase();
+    const filtered = tools.filter(t => {
+      if (activeUseCase !== "all" && !t.usecase.includes(activeUseCase)) return false;
+      if (activeCategory !== "all" && t.category !== activeCategory) return false;
+      if (q && !(t.name.toLowerCase().includes(q) || t.blurb.toLowerCase().includes(q) || t.best.toLowerCase().includes(q))) return false;
+      return true;
+    });
+    countEl.textContent = filtered.length === tools.length
+      ? `Showing all ${tools.length} tools`
+      : `Showing ${filtered.length} of ${tools.length} tools`;
+    grid.innerHTML = filtered.map(t => `
+      <button class="tool-card" data-id="${t.id}">
+        <div class="tool-icon">${t.icon}</div>
+        <h3 class="tool-name">${t.name}</h3>
+        <div class="tool-price">${t.price}</div>
+        <p class="tool-blurb">${t.blurb}</p>
+        <div class="badges">${t.usecase.map(badgeFor).join("")}</div>
+      </button>
+    `).join("");
+    empty.style.display = filtered.length === 0 ? "block" : "none";
+  }
+
+  function openModal(id) {
+    const t = tools.find(x => x.id === id);
+    if (!t) return;
+    modalContent.innerHTML = `
+      <button class="modal-close" aria-label="Close">×</button>
+      <div class="modal-meta">${t.price}</div>
+      <h2>${t.name}</h2>
+      <div class="modal-meta"><a href="${t.url}" target="_blank" rel="noopener" style="color:var(--thq-blue);text-decoration:none;">${t.url.replace("https://", "")} ↗</a></div>
+      <div class="modal-badges badges">${t.usecase.map(badgeFor).join("")}</div>
+      <div class="modal-section">
+        <h3>What it does</h3>
+        <p>${t.what}</p>
+      </div>
+      <div class="modal-section">
+        <h3>Best for</h3>
+        <p>${t.best}</p>
+      </div>
+      <div class="modal-section">
+        <h3>Education use case</h3>
+        <p>${t.eduUse}</p>
+      </div>
+      <div class="modal-warning"><strong>Watch out:</strong> ${t.watch}</div>
+      <a class="modal-link" href="${t.url}" target="_blank" rel="noopener">Open ${t.name} →</a>
+    `;
+    modal.classList.add("show");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal() {
+    modal.classList.remove("show");
+    document.body.style.overflow = "";
+  }
+
+  // Filter chips
+  document.querySelectorAll('[data-usecase]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-usecase]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeUseCase = btn.dataset.usecase;
+      render();
+    });
+  });
+  document.querySelectorAll('[data-category]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-category]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCategory = btn.dataset.category;
+      render();
+    });
+  });
+  search.addEventListener('input', render);
+
+  grid.addEventListener('click', e => {
+    const card = e.target.closest('.tool-card');
+    if (card) openModal(card.dataset.id);
+  });
+  modal.addEventListener('click', e => {
+    if (e.target === modal || e.target.classList.contains('modal-close')) closeModal();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && modal.classList.contains('show')) closeModal();
+  });
+
+  render();
+</script>
+</body>
+</html>
